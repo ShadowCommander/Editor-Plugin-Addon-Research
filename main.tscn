@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dyih7vd5clnwj"]
 
 [ext_resource type="Script" uid="uid://bxxcaj32nkj2c" path="res://test.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://bbuhjpqifq1t5" path="res://list_resources.gd" id="2_0xm2m"]
 
 [node name="Main" type="Control" unique_id=296088837]
 layout_mode = 3
@@ -19,3 +20,20 @@ script = ExtResource("1_ig7tw")
 [node name="Node" type="Node" parent="." unique_id=1724947560]
 script = ExtResource("1_ig7tw")
 comp = &"HealthComponent"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1474297396]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=621719045]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("2_0xm2m")
+
+[node name="Label" type="Label" parent="ScrollContainer" unique_id=1786657664]
+layout_mode = 2

@@ -20,7 +20,7 @@ func _parse_property(object: Object, type: Variant.Type, name: String, hint_type
 		return true
 	
 	if hint_string == "TrackedId":
-		add_property_editor(name, TrackedIdChanged.new())
+		add_property_editor(name, TrackedIdChanged.new(), true)
 		return true
 	
 	return false

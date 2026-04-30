@@ -38,7 +38,7 @@ func _on_property_list_changed() -> void:
 
 func _on_filesystem_changed() -> void:
 	print("Filesystem changed")
-	_parse_items()
+	# _parse_items()
 	pass
 
 func _parse_items(dir: String = "res://", compare: Callable = func(resource): return true, file_extension: String = "") -> Array[Resource]:

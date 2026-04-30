@@ -1,16 +1,15 @@
 extends EditorProperty
 
 # The main control for editing the property.
-var property_control: LineEdit
+var property_control: LineEdit = LineEdit.new()
 # An internal value of the property.
-var current_value = 0
+var current_value: String = ""
 # An internal value of the property before editing.
-var old_value = 0
+var old_value: String = ""
 # A guard against internal changes when the property is updated.
 var updating = false
 
 func _init():
-	property_control = LineEdit.new()
 	add_child(property_control)
 	add_focusable(property_control)
 	
@@ -25,6 +24,7 @@ func _init():
 func _update_property():
 	# Read the current value from the property.
 	var new_value = get_edited_object()[get_edited_property()]
+	#print("new_value: %s, current_value: %s" % [new_value, current_value])
 	if (new_value == current_value):
 		return
 
@@ -32,6 +32,8 @@ func _update_property():
 	updating = true
 	current_value = new_value
 	old_value = new_value
+	refresh_control_text()
+	#print("_update_property")
 	updating = false
 
 func refresh_control_text():
@@ -44,13 +46,16 @@ func _on_text_submitted(new_text: String) -> void:
 	_update_tracked_property()
 	
 func _on_text_changed(new_text: String) -> void:
+	print("_on_text_changed")
 	current_value = new_text
-	refresh_control_text()
 	emit_changed(get_edited_property(), current_value)
 
 func _on_focus_exited() -> void:
 	print("_on_focus_exited %s")
+	_update_tracked_property()
 
 func _update_tracked_property() -> void:
-	print("Updating tracked property")
-	ResourceLookup.id_changed(old_value, current_value)
+	print("Updating tracked property. object: %s, old_value: %s, current_value: %s" % [get_edited_object(), old_value, current_value])
+	if not ResourceLookup.id_changed(get_edited_object(), old_value, current_value):
+		current_value = old_value
+	old_value = current_value
