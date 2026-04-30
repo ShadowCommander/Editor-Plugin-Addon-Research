@@ -56,6 +56,6 @@ func _on_focus_exited() -> void:
 
 func _update_tracked_property() -> void:
 	print("Updating tracked property. object: %s, old_value: %s, current_value: %s" % [get_edited_object(), old_value, current_value])
-	if not ResourceLookup.id_changed(get_edited_object(), old_value, current_value):
+	if not ResourceLookup.change_id(get_edited_object(), old_value, current_value):
 		current_value = old_value
 	old_value = current_value

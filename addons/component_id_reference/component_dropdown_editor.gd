@@ -8,7 +8,7 @@ var current_value: StringName
 var updating_lock = false
 
 
-func _init():
+func _init(id: StringName):
 	# Add the control as a direct child of EditorProperty node.
 	add_child(property_control)
 	#set_bottom_editor(property_control)
@@ -16,9 +16,8 @@ func _init():
 	add_focusable(property_control)
 	# Setup the initial state and connect to the signal to track changes.
 	refresh_control_text()
-	property_control.add_item("InputComponent")
-	property_control.add_item("OutputComponent")
-	property_control.add_item("HealthComponent")
+	for item in ResourceLookup.get_ids(id):
+		property_control.add_item(item)
 	property_control.item_selected.connect(_on_item_selected)
 	print("Component ID OptionButton added")
 

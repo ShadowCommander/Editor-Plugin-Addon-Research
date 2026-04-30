@@ -16,10 +16,11 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("1_ig7tw")
+comp = &"mangoss"
 
 [node name="Node" type="Node" parent="." unique_id=1724947560]
 script = ExtResource("1_ig7tw")
-comp = &"HealthComponent"
+comp = &"mangoss"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1474297396]
 layout_mode = 1
