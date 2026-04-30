@@ -8,7 +8,7 @@ func _ready() -> void:
 	_populate_lookup_table()
 
 func _populate_lookup_table() -> void:
-	var resources := _parse_items("res://", func(resource): return resource is ItemData, ".tres")
+	var resources := FileParser.parse_items("res://", func(resource): return resource is ItemData, ".tres")
 	resource_type_lookup.clear()
 	for resource in resources:
 		var type = resource.get_script().get_global_name()
@@ -47,8 +47,100 @@ func change_id(object: Object, old_value: String, current_value: String) -> bool
 		id_lookup.erase(old_value)
 	id_lookup[current_value] = object
 	print("change_id %s, resource_type_lookup: %s" % [type, resource_type_lookup])
+	
+	_replace_in_scenes(type, old_value, current_value)
+	
+	EditorInterface.save_scene()
 	return true
 
+#region Rename all values in scenes
+
+func _replace_in_scenes(resource_name: String, old_value: String, new_value: String) -> void:
+	var objects := FileParser.parse_items_with_files("res://", func(resource): return resource is PackedScene, ".tscn")
+	var replaced_count: int = 0
+	for path in objects:
+		var scene: PackedScene = objects[path]
+		print(path)
+		replaced_count += _replace_in_scene(resource_name, path, scene, old_value, new_value)
+	print("Replaced %s values" % replaced_count)
+	# Refresh editor filesystem so changes appear immediately
+	EditorInterface.get_resource_filesystem().scan()
+
+var substring_replace: bool = false
+
+func _replace_in_scene(resource_name: String, scene_path: String, packed: PackedScene, old_value: String, new_value: String) -> int:
+	var instance := packed.instantiate()
+	if not instance:
+		print("Failed to instantiate: ", scene_path)
+		return 0
+	
+	var count := _replace_in_node(resource_name, instance, old_value, new_value)
+	
+	if count == 0:
+		instance.queue_free()
+		return 0  # No changes → skip saving
+	
+	# Repack and save
+	var new_packed := PackedScene.new()
+	if new_packed.pack(instance) != OK:
+		print("Failed to pack scene: ", scene_path)
+		instance.queue_free()
+		return 0
+	
+	if ResourceSaver.save(new_packed, scene_path) != OK:
+		print("Failed to save scene: ", scene_path)
+	else:
+		print("✓ Updated %d properties in: %s" % [count, scene_path])
+	
+	instance.queue_free()
+	return count
+
+func _replace_in_node(resource_name: String, node: Node, old_value: String, new_value: String, count: int = 0) -> int:
+	if not node:
+		return count
+	
+	# Process exported string properties
+	for prop in node.get_property_list():
+		if prop.hint_string != resource_name:
+			continue
+		print("_replace_in_node %s" % [prop])
+		print("_replace_in_node usage: %s" % [prop.usage])
+		if not (prop.usage & PROPERTY_USAGE_EDITOR):
+			continue
+		print("_replace_in_node passed usage")
+		print("prop_type: %s %s" % [type_string(prop.type), type_string(TYPE_STRING)])
+		if prop.type != TYPE_STRING and prop.type != TYPE_STRING_NAME:
+			continue
+		print("%s has hint_string %s" % [node, resource_name])
+		
+		var current := node.get(prop.name) as String
+		if current.is_empty():
+			continue  # Guard: skip empty strings
+		
+		var new_str := current
+		var should_replace := false
+		
+		if substring_replace:
+			if current.contains(old_value):
+				new_str = current.replace(old_value, new_value)
+				should_replace = true
+		else:
+			if current == old_value:
+				new_str = new_value
+				should_replace = true
+		
+		if should_replace:
+			node.set(prop.name, new_str)
+			print("  Replaced in %s (%s) | Property: %s" % [node.name, node.get_class(), prop.name])
+			count += 1
+	
+	# Recurse into children
+	for child in node.get_children():
+		count = _replace_in_node(resource_name, child, old_value, new_value, count)
+	
+	return count
+
+#endregion
 
 #region Public
 
@@ -58,34 +150,5 @@ func get_types() -> Array[String]:
 ## Dictionary[String, Resource]
 func get_ids(id: StringName) -> Dictionary:
 	return resource_type_lookup.get(id)
-
-#endregion
-
-#region Helpers
-
-var dir_ignore: Array[String] = [".godot/", ".git/"]
-
-func _parse_items(dir: String = "res://", compare: Callable = func(resource): return true, file_extension: String = "") -> Array[Resource]:
-	var resources: Array[Resource] = []
-	
-	for file in ResourceLoader.list_directory(dir):
-		if dir_ignore.has(file):
-			continue
-		print(dir + file)
-		
-		# Recursive directory search
-		if file.ends_with("/"):
-			_parse_items(dir + file)
-			continue
-		
-		# Match file extension
-		if not file.ends_with(file_extension):
-			continue
-		var resource = ResourceLoader.load(dir + file)
-		if not compare.call(resource):
-			continue
-		
-		resources.append(resource)
-	return resources
 
 #endregion
