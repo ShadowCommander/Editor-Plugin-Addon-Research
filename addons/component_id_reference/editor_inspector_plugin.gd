@@ -6,7 +6,7 @@ const TrackedIdChanged = preload("res://addons/component_id_reference/tracked_id
 
 func _can_handle(object):
 	# We support all objects in this example.
-	return true
+	return object is Resource
 
 
 func _parse_property(object: Object, type: Variant.Type, name: String, hint_type: PropertyHint, hint_string: String, usage_flags: int, wide: bool) -> bool:
