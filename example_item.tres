@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bo12cpuil8m6y"]
+
+[ext_resource type="Script" uid="uid://bqu73n70d6wa4" path="res://addons/component_id_reference/types/item_data_id.gd" id="1_h5pln"]
+
+[resource]
+script = ExtResource("1_h5pln")
+id = "tset"
+metadata/_custom_type_script = "uid://bqu73n70d6wa4"

@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dyih7vd5clnwj"]
+
+[ext_resource type="Script" uid="uid://bxxcaj32nkj2c" path="res://test.gd" id="1_ig7tw"]
+
+[node name="Main" type="Control" unique_id=296088837]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Control" type="Control" parent="." unique_id=1508562071]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_ig7tw")
+
+[node name="Node" type="Node" parent="." unique_id=1724947560]
+script = ExtResource("1_ig7tw")
+comp = &"HealthComponent"
