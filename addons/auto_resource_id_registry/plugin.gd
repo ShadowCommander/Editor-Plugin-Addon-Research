@@ -8,7 +8,7 @@ var node_plugin
 
 func _enable_plugin() -> void:
 	# Add autoloads here.
-	add_autoload_singleton("ResourceLookup", "res://addons/component_id_reference/resource_lookup.gd")
+	add_autoload_singleton("ResourceLookup", "res://addons/auto_resource_id_registry/resource_lookup.gd")
 
 func _disable_plugin() -> void:
 	# Remove autoloads here.
@@ -18,10 +18,10 @@ func _disable_plugin() -> void:
 
 func _enter_tree() -> void:
 	# Initialization of the plugin goes here.
-	resource_plugin = preload("res://addons/component_id_reference/tracked_id/resource_inspector_plugin.gd").new()
+	resource_plugin = preload("res://addons/auto_resource_id_registry/tracked_id/resource_inspector_plugin.gd").new()
 	add_inspector_plugin(resource_plugin)
 	
-	node_plugin = preload("res://addons/component_id_reference/id_dropdown/node_inspector_plugin.gd").new()
+	node_plugin = preload("res://addons/auto_resource_id_registry/id_dropdown/node_inspector_plugin.gd").new()
 	add_inspector_plugin(node_plugin)
 
 

@@ -1,6 +1,6 @@
 extends EditorInspectorPlugin
 
-const TrackedIdResourceDropdown = preload("res://addons/component_id_reference/id_dropdown/component_dropdown_editor.gd")
+const TrackedIdResourceDropdown = preload("res://addons/auto_resource_id_registry/id_dropdown/component_dropdown_editor.gd")
 
 
 func _can_handle(object):
