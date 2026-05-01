@@ -38,11 +38,13 @@ func change_id(object: Object, old_value: String, current_value: String) -> bool
 		push_warning("ID overlap between %s and just modified %s" % [id_lookup.get(current_value), object])
 		return false
 	
-	if id_lookup.has(old_value):
-		id_lookup.erase(old_value)
 	id_lookup[current_value] = object
 	
-	_replace_in_scenes(type, old_value, current_value)
+	# Erase old value if it wasn't a duplicate id.
+	var old_lookup := id_lookup.get(old_value)
+	if old_lookup != null and old_lookup == object:
+		id_lookup.erase(old_value)
+		_replace_in_scenes(type, old_value, current_value)
 	return true
 
 func _refresh_editor(open_scene_path: String) -> void:
