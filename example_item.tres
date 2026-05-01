@@ -4,5 +4,6 @@
 
 [resource]
 script = ExtResource("1_h5pln")
-id = "mang"
+id = "bingbong"
+update_string = "hoh"
 metadata/_custom_type_script = "uid://bqu73n70d6wa4"

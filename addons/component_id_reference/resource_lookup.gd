@@ -22,8 +22,11 @@ func _populate_lookup_table() -> void:
 			continue
 			
 		id_lookup[resource.id] = resource
+		(resource as Resource).changed.connect(_on_resource_changed)
 	print(resource_type_lookup)
 
+func _on_resource_changed() -> void:
+	print("_on_resource_changed")
 
 ## Returns whether value should be accepted. False the value should be reverted.
 func change_id(object: Object, old_value: String, current_value: String) -> bool:
@@ -49,9 +52,36 @@ func change_id(object: Object, old_value: String, current_value: String) -> bool
 	print("change_id %s, resource_type_lookup: %s" % [type, resource_type_lookup])
 	
 	_replace_in_scenes(type, old_value, current_value)
-	
-	EditorInterface.save_scene()
 	return true
+
+func _refresh_editor(open_scene_path: String) -> void:
+	#EditorInterface.reload_scene_from_path.call_deferred(open_scene_path)
+	return
+	var ei = EditorInterface
+	
+	# 1. Always scan the filesystem first
+	ei.get_resource_filesystem().scan()
+	
+	# Small delay to let the filesystem scan start
+	await get_tree().create_timer(0.1).timeout
+	
+	# 2. If the scene we modified is currently open, reload it properly
+	if not open_scene_path.is_empty():  # or check specifically
+		var current_tab = ei.get_current_scene()
+		if current_tab:
+			# This is the most reliable way when the scene is open
+			ei.reload_current_scene()   # or use the shortcut equivalent
+			print("Reloaded currently open scene: ", open_scene_path)
+	
+	# 3. Force inspector refresh
+	var inspector = ei.get_inspector()
+	if inspector:
+		inspector.refresh()
+	
+	# 4. Extra safety: notify the edited object
+	var inspected = ei.get_inspected_object()
+	if inspected:
+		inspected.notify_property_list_changed()
 
 #region Rename all values in scenes
 
@@ -62,6 +92,8 @@ func _replace_in_scenes(resource_name: String, old_value: String, new_value: Str
 		var scene: PackedScene = objects[path]
 		print(path)
 		replaced_count += _replace_in_scene(resource_name, path, scene, old_value, new_value)
+		
+		_refresh_editor(path)
 	print("Replaced %s values" % replaced_count)
 	# Refresh editor filesystem so changes appear immediately
 	EditorInterface.get_resource_filesystem().scan()

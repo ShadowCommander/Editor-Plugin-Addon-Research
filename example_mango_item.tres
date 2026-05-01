@@ -4,5 +4,6 @@
 
 [resource]
 script = ExtResource("1_48wcs")
-id = "mangoss"
+id = "mango"
+update_string = "brown"
 metadata/_custom_type_script = "uid://bqu73n70d6wa4"
