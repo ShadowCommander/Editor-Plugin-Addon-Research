@@ -22,11 +22,9 @@ func _init(id: StringName):
 	print("Component ID OptionButton added")
 
 func _on_item_selected(index: int):
-	# Ignore the signal if the property is currently being updated.
 	if (updating_lock):
 		return
 
-	# Generate a new random integer between 0 and 99.
 	current_value = property_control.get_item_text(index)
 	refresh_control_text()
 	emit_changed(get_edited_property(), current_value)

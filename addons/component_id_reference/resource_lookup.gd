@@ -22,11 +22,6 @@ func _populate_lookup_table() -> void:
 			continue
 			
 		id_lookup[resource.id] = resource
-		(resource as Resource).changed.connect(_on_resource_changed)
-	#print(resource_type_lookup)
-
-func _on_resource_changed() -> void:
-	print("_on_resource_changed")
 
 ## Returns whether value should be accepted. False the value should be reverted.
 func change_id(object: Object, old_value: String, current_value: String) -> bool:
@@ -38,10 +33,7 @@ func change_id(object: Object, old_value: String, current_value: String) -> bool
 		push_warning("Tried to set id (%s) on resource instanced from a script without a class_name %s" % [current_value, object])
 		return true
 	
-	#print("change_id. type: %s" % [type])
-	
 	var id_lookup: Dictionary = resource_type_lookup.get_or_add(str(type), {})
-	#print("change_id. id_lookup: %s" % id_lookup)
 	if id_lookup.has(current_value):
 		push_warning("ID overlap between %s and just modified %s" % [id_lookup.get(current_value), object])
 		return false
@@ -49,7 +41,6 @@ func change_id(object: Object, old_value: String, current_value: String) -> bool
 	if id_lookup.has(old_value):
 		id_lookup.erase(old_value)
 	id_lookup[current_value] = object
-	#print("change_id %s, resource_type_lookup: %s" % [type, resource_type_lookup])
 	
 	_replace_in_scenes(type, old_value, current_value)
 	return true
@@ -77,13 +68,12 @@ func _replace_in_scenes(resource_name: String, old_value: String, new_value: Str
 	var replaced_count: int = 0
 	for path in objects:
 		var scene: PackedScene = objects[path]
-		print("_replace_in_scenes: %s" % [path])
 		var replaced_num = _replace_in_scene(resource_name, path, scene, old_value, new_value)
 		replaced_count += replaced_num
 		
 		if replaced_num > 0:
 			_refresh_editor(path)
-	#print("Replaced %s values" % replaced_count)
+	
 	# Refresh editor filesystem so changes appear immediately
 	EditorInterface.get_resource_filesystem().scan()
 
@@ -92,7 +82,7 @@ var substring_replace: bool = false
 func _replace_in_scene(resource_name: String, scene_path: String, packed: PackedScene, old_value: String, new_value: String) -> int:
 	var instance := packed.instantiate()
 	if not instance:
-		print("Failed to instantiate: ", scene_path)
+		push_warning("Failed to instantiate: ", scene_path)
 		return 0
 	
 	var count := _replace_in_node(resource_name, instance, old_value, new_value)
@@ -104,14 +94,14 @@ func _replace_in_scene(resource_name: String, scene_path: String, packed: Packed
 	# Repack and save
 	var new_packed := PackedScene.new()
 	if new_packed.pack(instance) != OK:
-		print("Failed to pack scene: ", scene_path)
+		push_warning("Failed to pack scene: ", scene_path)
 		instance.queue_free()
 		return 0
 	
 	if ResourceSaver.save(new_packed, scene_path) != OK:
-		print("Failed to save scene: ", scene_path)
+		push_warning("Failed to save scene: ", scene_path)
 	else:
-		print("✓ Updated %d properties in: %s" % [count, scene_path])
+		print("Updated %d properties in: %s" % [count, scene_path])
 	
 	instance.queue_free()
 	return count
@@ -124,19 +114,14 @@ func _replace_in_node(resource_name: String, node: Node, old_value: String, new_
 	for prop in node.get_property_list():
 		if prop.hint_string != resource_name:
 			continue
-		#print("_replace_in_node %s" % [prop])
-		#print("_replace_in_node usage: %s" % [prop.usage])
 		if not (prop.usage & PROPERTY_USAGE_EDITOR):
 			continue
-		#print("_replace_in_node passed usage")
-		#print("prop_type: %s %s" % [type_string(prop.type), type_string(TYPE_STRING)])
 		if prop.type != TYPE_STRING and prop.type != TYPE_STRING_NAME:
 			continue
-		#print("%s has hint_string %s" % [node, resource_name])
 		
 		var current := node.get(prop.name) as String
 		if current.is_empty():
-			continue  # Guard: skip empty strings
+			continue
 		
 		var new_str := current
 		var should_replace := false
@@ -145,10 +130,9 @@ func _replace_in_node(resource_name: String, node: Node, old_value: String, new_
 			if current.contains(old_value):
 				new_str = current.replace(old_value, new_value)
 				should_replace = true
-		else:
-			if current == old_value:
-				new_str = new_value
-				should_replace = true
+		elif current == old_value:
+			new_str = new_value
+			should_replace = true
 		
 		if should_replace:
 			node.set(prop.name, new_str)

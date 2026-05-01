@@ -42,16 +42,13 @@ func refresh_control_text():
 #endregion
 
 func _on_text_submitted(new_text: String) -> void:
-	print("_on_text_submitted %s" % new_text)
 	_update_tracked_property()
 	
 func _on_text_changed(new_text: String) -> void:
-	print("_on_text_changed")
 	current_value = new_text
 	emit_changed(get_edited_property(), current_value)
 
 func _on_focus_exited() -> void:
-	print("_on_focus_exited %s")
 	_update_tracked_property()
 
 func _update_tracked_property() -> void:
