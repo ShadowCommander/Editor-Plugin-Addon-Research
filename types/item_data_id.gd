@@ -7,6 +7,5 @@ class_name ItemData
 		emit_changed()
 		notify_property_list_changed()
 		print("id changed %s" % value)
-# Testing
 
 @export var update_string: String

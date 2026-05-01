@@ -1,6 +1,6 @@
 extends EditorInspectorPlugin
 
-const TrackedIdChanged = preload("res://addons/component_id_reference/tracked_id_changed.gd")
+const TrackedIdChanged = preload("res://addons/component_id_reference/tracked_id/tracked_id_changed.gd")
 
 
 func _can_handle(object):
