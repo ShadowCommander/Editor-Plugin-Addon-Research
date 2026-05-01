@@ -23,7 +23,7 @@ func _populate_lookup_table() -> void:
 			
 		id_lookup[resource.id] = resource
 		(resource as Resource).changed.connect(_on_resource_changed)
-	print(resource_type_lookup)
+	#print(resource_type_lookup)
 
 func _on_resource_changed() -> void:
 	print("_on_resource_changed")
@@ -38,10 +38,10 @@ func change_id(object: Object, old_value: String, current_value: String) -> bool
 		push_warning("Tried to set id (%s) on resource instanced from a script without a class_name %s" % [current_value, object])
 		return true
 	
-	print("change_id. type: %s" % [type])
+	#print("change_id. type: %s" % [type])
 	
 	var id_lookup: Dictionary = resource_type_lookup.get_or_add(str(type), {})
-	print("change_id. id_lookup: %s" % id_lookup)
+	#print("change_id. id_lookup: %s" % id_lookup)
 	if id_lookup.has(current_value):
 		push_warning("ID overlap between %s and just modified %s" % [id_lookup.get(current_value), object])
 		return false
@@ -49,39 +49,26 @@ func change_id(object: Object, old_value: String, current_value: String) -> bool
 	if id_lookup.has(old_value):
 		id_lookup.erase(old_value)
 	id_lookup[current_value] = object
-	print("change_id %s, resource_type_lookup: %s" % [type, resource_type_lookup])
+	#print("change_id %s, resource_type_lookup: %s" % [type, resource_type_lookup])
 	
 	_replace_in_scenes(type, old_value, current_value)
 	return true
 
 func _refresh_editor(open_scene_path: String) -> void:
-	#EditorInterface.reload_scene_from_path.call_deferred(open_scene_path)
-	return
-	var ei = EditorInterface
+	if open_scene_path.is_empty():
+		return
+	var open_scenes = EditorInterface.get_open_scenes()
+	if not open_scenes.has(open_scene_path):
+		return
+	# Cache edited_object so that inspector refocuses resource after reloading scenes
+	# This is a hack because reload_scene_from_path changes the Inspector to the reloaded scene.
+	var edited_object = EditorInterface.get_inspector().get_edited_object()
 	
-	# 1. Always scan the filesystem first
-	ei.get_resource_filesystem().scan()
+	EditorInterface.reload_scene_from_path.call_deferred(open_scene_path)
 	
-	# Small delay to let the filesystem scan start
-	await get_tree().create_timer(0.1).timeout
-	
-	# 2. If the scene we modified is currently open, reload it properly
-	if not open_scene_path.is_empty():  # or check specifically
-		var current_tab = ei.get_current_scene()
-		if current_tab:
-			# This is the most reliable way when the scene is open
-			ei.reload_current_scene()   # or use the shortcut equivalent
-			print("Reloaded currently open scene: ", open_scene_path)
-	
-	# 3. Force inspector refresh
-	var inspector = ei.get_inspector()
-	if inspector:
-		inspector.refresh()
-	
-	# 4. Extra safety: notify the edited object
-	var inspected = ei.get_inspected_object()
-	if inspected:
-		inspected.notify_property_list_changed()
+	# Continue hack and reset inspector to edited object
+	await get_tree().create_timer(0.001).timeout
+	EditorInterface.get_inspector().edit.call_deferred(edited_object)
 
 #region Rename all values in scenes
 
@@ -90,11 +77,13 @@ func _replace_in_scenes(resource_name: String, old_value: String, new_value: Str
 	var replaced_count: int = 0
 	for path in objects:
 		var scene: PackedScene = objects[path]
-		print(path)
-		replaced_count += _replace_in_scene(resource_name, path, scene, old_value, new_value)
+		print("_replace_in_scenes: %s" % [path])
+		var replaced_num = _replace_in_scene(resource_name, path, scene, old_value, new_value)
+		replaced_count += replaced_num
 		
-		_refresh_editor(path)
-	print("Replaced %s values" % replaced_count)
+		if replaced_num > 0:
+			_refresh_editor(path)
+	#print("Replaced %s values" % replaced_count)
 	# Refresh editor filesystem so changes appear immediately
 	EditorInterface.get_resource_filesystem().scan()
 
@@ -135,15 +124,15 @@ func _replace_in_node(resource_name: String, node: Node, old_value: String, new_
 	for prop in node.get_property_list():
 		if prop.hint_string != resource_name:
 			continue
-		print("_replace_in_node %s" % [prop])
-		print("_replace_in_node usage: %s" % [prop.usage])
+		#print("_replace_in_node %s" % [prop])
+		#print("_replace_in_node usage: %s" % [prop.usage])
 		if not (prop.usage & PROPERTY_USAGE_EDITOR):
 			continue
-		print("_replace_in_node passed usage")
-		print("prop_type: %s %s" % [type_string(prop.type), type_string(TYPE_STRING)])
+		#print("_replace_in_node passed usage")
+		#print("prop_type: %s %s" % [type_string(prop.type), type_string(TYPE_STRING)])
 		if prop.type != TYPE_STRING and prop.type != TYPE_STRING_NAME:
 			continue
-		print("%s has hint_string %s" % [node, resource_name])
+		#print("%s has hint_string %s" % [node, resource_name])
 		
 		var current := node.get(prop.name) as String
 		if current.is_empty():
