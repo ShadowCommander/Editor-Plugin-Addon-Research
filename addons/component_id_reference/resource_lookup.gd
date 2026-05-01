@@ -47,21 +47,6 @@ func change_id(object: Object, old_value: String, current_value: String) -> bool
 		_replace_in_scenes(type, old_value, current_value)
 	return true
 
-func _refresh_editor(open_scene_path: String) -> void:
-	if open_scene_path.is_empty():
-		return
-	var open_scenes = EditorInterface.get_open_scenes()
-	if not open_scenes.has(open_scene_path):
-		return
-	# Cache edited_object so that inspector refocuses resource after reloading scenes
-	# This is a hack because reload_scene_from_path changes the Inspector to the reloaded scene.
-	var edited_object = EditorInterface.get_inspector().get_edited_object()
-	
-	EditorInterface.reload_scene_from_path.call_deferred(open_scene_path)
-	
-	# Continue hack and reset inspector to edited object
-	await get_tree().create_timer(0.001).timeout
-	EditorInterface.get_inspector().edit.call_deferred(edited_object)
 
 #region Rename all values in scenes
 
@@ -79,6 +64,22 @@ func _replace_in_scenes(resource_name: String, old_value: String, new_value: Str
 	# Refresh editor filesystem so changes appear immediately
 	EditorInterface.get_resource_filesystem().scan()
 
+func _refresh_editor(open_scene_path: String) -> void:
+	if open_scene_path.is_empty():
+		return
+	var open_scenes = EditorInterface.get_open_scenes()
+	if not open_scenes.has(open_scene_path):
+		return
+	# Cache edited_object so that inspector refocuses resource after reloading scenes
+	# This is a hack because reload_scene_from_path changes the Inspector to the reloaded scene.
+	var edited_object = EditorInterface.get_inspector().get_edited_object()
+	
+	EditorInterface.reload_scene_from_path.call_deferred(open_scene_path)
+	
+	# Continue hack and reset inspector to edited object
+	await get_tree().create_timer(0.001).timeout
+	EditorInterface.get_inspector().edit.call_deferred(edited_object)
+
 var substring_replace: bool = false
 
 func _replace_in_scene(resource_name: String, scene_path: String, packed: PackedScene, old_value: String, new_value: String) -> int:
@@ -91,7 +92,7 @@ func _replace_in_scene(resource_name: String, scene_path: String, packed: Packed
 	
 	if count == 0:
 		instance.queue_free()
-		return 0  # No changes → skip saving
+		return 0
 	
 	# Repack and save
 	var new_packed := PackedScene.new()
@@ -114,11 +115,9 @@ func _replace_in_node(resource_name: String, node: Node, old_value: String, new_
 	
 	# Process exported string properties
 	for prop in node.get_property_list():
-		if prop.hint_string != resource_name:
-			continue
-		if not (prop.usage & PROPERTY_USAGE_EDITOR):
-			continue
-		if prop.type != TYPE_STRING and prop.type != TYPE_STRING_NAME:
+		if prop.hint_string != resource_name or\
+				not (prop.usage & PROPERTY_USAGE_EDITOR) or\
+				prop.type != TYPE_STRING and prop.type != TYPE_STRING_NAME:
 			continue
 		
 		var current := node.get(prop.name) as String
