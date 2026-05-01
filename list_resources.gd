@@ -1,8 +1,8 @@
 extends VBoxContainer
 
 func _ready() -> void:
-	for type_id in ResourceLookup.resource_type_lookup:
-		var id_lookup := ResourceLookup.resource_type_lookup[type_id]
+	for type_id in ResourceRegistry.resource_type_lookup:
+		var id_lookup := ResourceRegistry.resource_type_lookup[type_id]
 		var vbox := VBoxContainer.new()
 		add_child(vbox)
 		var type_label := Label.new()

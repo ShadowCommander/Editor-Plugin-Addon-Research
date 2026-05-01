@@ -1,7 +1,7 @@
 extends Resource
 class_name ItemData
 
-@export_custom(PROPERTY_HINT_NONE, "TrackedId") var id: String:
+@export_custom(PROPERTY_HINT_NONE, ResourceRegistry.AUTO_ID) var id: String:
 	set(value):
 		id = value
 		emit_changed()

@@ -17,11 +17,11 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-ResourceLookup="*uid://cmuknbw7k76t5"
+ResourceRegistry="*uid://cmuknbw7k76t5"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/component_id_reference/plugin.cfg", "res://addons/editor_icon_previewer/plugin.cfg", "res://addons/resourcesavedtest/plugin.cfg", "res://addons/zylann.editor_debugger/plugin.cfg")
+enabled=PackedStringArray("res://addons/auto_resource_id_registry/plugin.cfg", "res://addons/editor_icon_previewer/plugin.cfg", "res://addons/resourcesavedtest/plugin.cfg", "res://addons/zylann.editor_debugger/plugin.cfg")
 
 [physics]
 

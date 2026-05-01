@@ -8,7 +8,7 @@ func _can_handle(object):
 
 
 func _parse_property(object: Object, type: Variant.Type, name: String, hint_type: PropertyHint, hint_string: String, usage_flags: int, wide: bool) -> bool:
-	if hint_string == "TrackedId":
+	if hint_string == ResourceRegistry.AUTO_ID:
 		add_property_editor(name, TrackedIdChanged.new(), true)
 		return true
 	return false

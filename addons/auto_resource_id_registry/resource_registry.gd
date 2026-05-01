@@ -1,6 +1,8 @@
 @tool
 extends Node
 
+const AUTO_ID: String = "AutoResourceId"
+
 ## Dictionary[ResourceClass, Dictionary[ResourceName, Resource]]
 var resource_type_lookup: Dictionary[String, Dictionary] = {}
 

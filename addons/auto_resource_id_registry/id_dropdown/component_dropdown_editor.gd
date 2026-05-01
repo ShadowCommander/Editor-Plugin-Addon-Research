@@ -16,7 +16,7 @@ func _init(id: StringName):
 	add_focusable(property_control)
 	# Setup the initial state and connect to the signal to track changes.
 	refresh_control_text()
-	for item in ResourceLookup.get_ids(id):
+	for item in ResourceRegistry.get_ids(id):
 		property_control.add_item(item)
 	property_control.item_selected.connect(_on_item_selected)
 	print("Component ID OptionButton added")

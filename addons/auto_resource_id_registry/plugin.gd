@@ -8,11 +8,11 @@ var node_plugin
 
 func _enable_plugin() -> void:
 	# Add autoloads here.
-	add_autoload_singleton("ResourceLookup", "res://addons/auto_resource_id_registry/resource_lookup.gd")
+	add_autoload_singleton("ResourceRegistry", "res://addons/auto_resource_id_registry/resource_registry.gd")
 
 func _disable_plugin() -> void:
 	# Remove autoloads here.
-	remove_autoload_singleton("ResourceLookup")
+	remove_autoload_singleton("ResourceRegistry")
 
 #endregion
 
