@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://d6471nc5qpiu"]
+
+[ext_resource type="Script" uid="uid://cmuknbw7k76t5" path="res://addons/auto_resource_id_registry/resource_registry.gd" id="1_egvhe"]
+[ext_resource type="Resource" uid="uid://btfbiypfi5e7x" path="res://content/objects/items/resources/item_data/boba_mango_item_data.tres" id="2_nnac7"]
+[ext_resource type="Resource" uid="uid://cam3w7yg4vkn5" path="res://content/objects/items/resources/item_data/boba_strawberry_item_data.tres" id="3_40osb"]
+[ext_resource type="Resource" uid="uid://4yc2tx12wprx" path="res://content/objects/items/resources/item_data/boba_tapioca_item_data.tres" id="4_teqdb"]
+[ext_resource type="Resource" uid="uid://dvu2qff2dhd1k" path="res://content/objects/items/resources/item_data/caramel_syrup_item_data.tres" id="5_xr10b"]
+[ext_resource type="Resource" uid="uid://bfpovkqbu7r7s" path="res://content/objects/items/resources/item_data/ice_item_data.tres" id="6_cxuw2"]
+[ext_resource type="Resource" uid="uid://caqdw3sgunc3f" path="res://content/objects/items/resources/item_data/milk_item_data.tres" id="7_gq5vq"]
+[ext_resource type="Resource" uid="uid://bndi73m26nsig" path="res://content/objects/items/resources/item_data/oat_milk_item_data.tres" id="8_vhu0d"]
+[ext_resource type="Resource" uid="uid://dksbay8ysdjfd" path="res://content/objects/items/resources/item_data/raw_mango_item_data.tres" id="9_jlt7w"]
+[ext_resource type="Resource" uid="uid://4r5nt6eqyqrl" path="res://content/objects/items/resources/item_data/raw_starch_item_data.tres" id="10_edoks"]
+[ext_resource type="Resource" uid="uid://dqikkbkxxofgo" path="res://content/objects/items/resources/item_data/raw_strawberry_item_data.tres" id="11_43bm4"]
+[ext_resource type="Resource" uid="uid://uwvnm6jq3n76" path="res://content/objects/items/resources/item_data/raw_sugar_item_data.tres" id="12_86dx8"]
+[ext_resource type="Resource" uid="uid://w4r4oynxe0mm" path="res://content/objects/items/resources/item_data/sweetner_item_data.tres" id="13_igpo1"]
+[ext_resource type="Resource" uid="uid://cpijpsu582vwn" path="res://content/objects/items/resources/item_data/tea_bags_item_data.tres" id="14_ie7mv"]
+[ext_resource type="Resource" uid="uid://cnxll6186kwjs" path="res://content/objects/items/resources/item_data/tea_item_data.tres" id="15_5as8n"]
+[ext_resource type="Resource" uid="uid://c7ncxm1aop12x" path="res://content/objects/items/resources/item_data/vanilla_syrup_item_data.tres" id="16_5v6hu"]
+[ext_resource type="Resource" uid="uid://xgcd4jprcf1s" path="res://content/objects/items/resources/item_data/water_item_data.tres" id="17_k4dny"]
+
+[node name="ResourceRegistry" type="Node" unique_id=777342009]
+script = ExtResource("1_egvhe")
+resource_type_lookup = Dictionary[String, Dictionary]({
+})

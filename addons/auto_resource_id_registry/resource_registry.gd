@@ -1,29 +1,41 @@
 @tool
 extends Node
+class_name ResourceRegistryScript
 
-const AUTO_ID: String = "AutoResourceId"
+const AUTO_ID: StringName = "AutoResourceId"
 
 ## Dictionary[ResourceClass, Dictionary[ResourceName, Resource]]
-var resource_type_lookup: Dictionary[String, Dictionary] = {}
+@export var resource_type_lookup: Dictionary[String, Dictionary] = {}
 
 func _ready() -> void:
 	_populate_lookup_table()
 
 func _populate_lookup_table() -> void:
-	var resources := FileParser.parse_items("res://", func(resource): return resource is ItemData, ".tres")
+	var resources := FileParser.parse_items("res://", func(resource): return resource is Resource, ".tres")
 	resource_type_lookup.clear()
-	for resource in resources:
-		var type = resource.get_script().get_global_name()
+	for resource: Resource in resources:
+		var properties = resource.get_property_list().filter(func (prop):
+			if prop.hint_string == AUTO_ID:
+				return prop
+		)
+		if properties.size() == 0:
+			continue
+		var id = resource.get(properties[0].name)
+		if id == null:
+			continue
+		var resource_script := resource.get_script()
+		if resource_script == null:
+			continue
+		var type: StringName = resource_script.get_global_name()
 		if type == null or type == "":
 			push_warning("Tried to parse a resource instanced from a script without a class_name %s" % [resource])
 			continue
 		
 		var id_lookup: Dictionary = resource_type_lookup.get_or_add(str(type), {})
-		if id_lookup.has(resource.id):
+		if id_lookup.has(id):
 			push_warning("ID overlap between %s and just modified %s" % [id_lookup.get(resource.id), resource])
 			continue
-			
-		id_lookup[resource.id] = resource
+		id_lookup[id] = resource
 
 ## Returns whether value should be accepted. False the value should be reverted.
 func change_id(object: Object, old_value: String, current_value: String) -> bool:
@@ -156,7 +168,7 @@ func get_types() -> Array[String]:
 	return resource_type_lookup.keys()
 
 ## Dictionary[String, Resource]
-func get_ids(id: StringName) -> Dictionary:
+func get_ids(id: StringName) -> Variant:
 	return resource_type_lookup.get(id)
 
 #endregion
