@@ -12,17 +12,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Control" type="Control" parent="." unique_id=1508562071]
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-script = ExtResource("1_ig7tw")
-comp = "strawberry"
-
-[node name="Node" type="Node" parent="." unique_id=1724947560]
-script = ExtResource("1_ig7tw")
-comp = "stars"
-
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1474297396]
 layout_mode = 1
 anchors_preset = 15
@@ -42,3 +31,17 @@ layout_mode = 2
 
 [node name="Node2" type="Node" parent="." unique_id=1250480942]
 script = ExtResource("3_h2yge")
+
+[node name="Examples" type="Control" parent="." unique_id=525840264]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Control" type="Control" parent="Examples" unique_id=1508562071]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_ig7tw")
+
+[node name="Node" type="Node" parent="Examples" unique_id=1724947560]
+script = ExtResource("1_ig7tw")
