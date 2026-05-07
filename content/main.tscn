@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dyih7vd5clnwj"]
 
-[ext_resource type="Script" uid="uid://bxxcaj32nkj2c" path="res://test.gd" id="1_ig7tw"]
-[ext_resource type="Script" uid="uid://bbuhjpqifq1t5" path="res://list_resources.gd" id="2_0xm2m"]
-[ext_resource type="Script" uid="uid://lsgo5gyo5siq" path="res://get_scene.gd" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://bxxcaj32nkj2c" path="res://content/registry_export_example.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://bbuhjpqifq1t5" path="res://content/list_registry_resources.gd" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://lsgo5gyo5siq" path="res://content/get_scene.gd" id="3_h2yge"]
 
 [node name="Main" type="Control" unique_id=296088837]
 layout_mode = 3
