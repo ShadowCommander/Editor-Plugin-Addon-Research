@@ -45,3 +45,4 @@ script = ExtResource("1_ig7tw")
 
 [node name="Node" type="Node" parent="Examples" unique_id=1724947560]
 script = ExtResource("1_ig7tw")
+comp = &"star"
