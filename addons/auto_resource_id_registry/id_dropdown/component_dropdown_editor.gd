@@ -22,7 +22,6 @@ func _init(id: StringName):
 		property_control.add_item(item)
 		property_indicies.append(item)
 	property_control.item_selected.connect(_on_item_selected)
-	print("Component ID OptionButton added")
 
 
 func _on_item_selected(index: int):

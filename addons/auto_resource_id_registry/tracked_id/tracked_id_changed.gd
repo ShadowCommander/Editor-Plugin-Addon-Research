@@ -17,14 +17,11 @@ func _init():
 	property_control.focus_exited.connect(_on_focus_exited)
 	property_control.text_changed.connect(_on_text_changed)
 
-	print("Tracked ID init")
-
 #region Update property
 
 func _update_property():
 	# Read the current value from the property.
 	var new_value = get_edited_object()[get_edited_property()]
-	#print("new_value: %s, current_value: %s" % [new_value, current_value])
 	if (new_value == current_value):
 		return
 
@@ -33,7 +30,6 @@ func _update_property():
 	current_value = new_value
 	old_value = new_value
 	refresh_control_text()
-	#print("_update_property")
 	updating = false
 
 func refresh_control_text():
@@ -52,7 +48,6 @@ func _on_focus_exited() -> void:
 	_update_tracked_property()
 
 func _update_tracked_property() -> void:
-	print("Updating tracked property. object: %s, old_value: %s, current_value: %s" % [get_edited_object(), old_value, current_value])
 	if not ResourceRegistry.change_id(get_edited_object(), old_value, current_value):
 		current_value = old_value
 	old_value = current_value

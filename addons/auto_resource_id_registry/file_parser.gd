@@ -11,7 +11,6 @@ static func parse_items_with_files(dir: String = "res://", compare: Callable = f
 		if dir_ignore.has(file):
 			continue
 		var full_path := dir.path_join(file)
-		#print("%s %s" % [file, full_path])
 		
 		# Recursive directory search
 		if file.ends_with("/"):
